@@ -1,0 +1,13 @@
+__pycache__/
+*.pyc
+*.vo
+*.vok
+*.vos
+*.glob
+.*.aux
+*.aux
+node_modules/
+frontend/dist/
+data/*
+!data/.gitkeep
+.venv/

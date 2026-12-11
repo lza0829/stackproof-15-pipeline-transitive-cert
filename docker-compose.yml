@@ -1,0 +1,35 @@
+name: stackproof
+
+services:
+  backend:
+    build:
+      context: .
+      dockerfile: backend/Dockerfile
+    container_name: stackproof-backend
+    environment:
+      STACKPROOF_ROOT: /app
+      STACKPROOF_DATA: /app/data
+      STACKPROOF_BUDGET_MS: "15000"
+      STACKPROOF_DEFECTS: "${STACKPROOF_DEFECTS:-}"
+    ports:
+      - "13070:13070"
+    volumes:
+      # 挂载源码与持久化目录：改动 coq/ 或 verifier/ 后无需重建镜像
+      - ./coq:/app/coq
+      - ./verifier:/app/verifier
+      - ./backend/app:/app/backend/app
+      - ./data:/app/data
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request;urllib.request.urlopen('http://127.0.0.1:13070/api/health')"]
+      interval: 10s
+      timeout: 5s
+      retries: 6
+
+  frontend:
+    build:
+      context: ./frontend
+    container_name: stackproof-frontend
+    depends_on:
+      - backend
+    ports:
+      - "8070:80"
